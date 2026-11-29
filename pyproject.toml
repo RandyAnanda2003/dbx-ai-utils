@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dbx-ai-utils"
+version = "0.1.0"
+description = "Thin Python wrappers around Databricks AI Functions (ai_parse_document, ai_extract, ai_classify)."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+# pyspark and databricks-sdk come from Databricks Runtime; declaring them would let pip
+# replace the runtime's own copies.
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: Apache Software License",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+    "ruff>=0.8,<1",
+    "mypy>=1.13,<2",
+    "databricks-connect>=17.3,<17.4",
+    "fpdf2>=2.8,<3",
+    "build>=1.2,<2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dbx_ai_utils"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Databricks notebooks: dbutils/display/spark are notebook globals, imports sit in the cell
+# that first explains them.
+"examples/*.py" = ["E402", "F821", "E501"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "src"
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+addopts = "-m 'not integration'"
+testpaths = ["tests"]
+pythonpath = ["src"]
+filterwarnings = ["ignore:The 'warn' method is deprecated:DeprecationWarning"]
+markers = ["integration: calls real Databricks AI Functions (billed, needs DBX_AI_UTILS_IT_* env vars)"]
